@@ -18,24 +18,27 @@ st.markdown(""":yellow-badge[:material/deployed_code: Python / Streamlit]
 """)
 
 st.text("")
-st.text("O objetivo deste projeto é de entender tendências e padrões na venda de celulares no ano de 2026. Iremos analisar tendências de marcas, preços, custo-benefício, entre outros aspectos, para entender o que as fabricantes de celulares estão oferecendo como opção aos clientes.")
-st.text("A análise irá ter pausas após cada gráfico para fornecer conclusões parciais de cada gráfico que for sendo apresentado, para uma maior clareza na linha de raciocínio utilizada. Essas conclusões parciais serão apresentadas em caixas como abaixo:")
-st.info('Esta é uma mensagem de exemplo.', icon="ℹ")
+st.text("O objetivo deste projeto é de entender tendências e padrões na venda de celulares no ano de 2026. Iremos analisar tendências de marcas, preços, custo-benefício, especificações de modelos, entre outros aspectos, para entender o que as fabricantes de celulares estão oferecendo como opção aos clientes e o que pode ou não compensar para eles de modo geral.")
+st.text("Após cada gráfico ou informação demonstrada, teremos alguns diálogos destacados para fornecer conclusões parciais de cada seção sendo apresentada, para uma maior clareza na linha de raciocínio utilizada ao decorrer da análise. Essas conclusões parciais serão apresentadas em caixas conforme demonstrado abaixo:")
+st.space("xsmall")
+st.info('Mini Análise', icon="ℹ")
+container = st.container(border=True)
+container.write("Esta é uma mensagem de exemplo.")
 
 st.text("")
-st.text("Todos os trechos da análise também terão seus códigos explicitamente demonstrados. Será utilizado o pandasql para uma abordagem simulando o uso de SQL como forma de busca em um banco de dados real.")
+st.write("Todos os trechos da análise também terão seus códigos explicitamente demonstrados. Além disto, neste projeto utilizaremos o :blue-background[pandasql] para uma abordagem que simula o uso de SQL com queries em um banco de dados real.")
 
 # Sobre o dataset
 st.divider()
 st.write(f"""### Sobre o dataset
-O autor é um CSE Student at Hajee Mohammad Danesh Science and Technology University (HSTU).
-
-De acordo com o autor do dataset (Showmik), disponível no [Kaggle](https://www.kaggle.com/datasets/showmik121/smartphones-dataset-2026-1000-devices "Dataset feito por Showmik")   :
+O autor do dataset é um CSE Student at Hajee Mohammad Danesh Science and Technology University (HSTU). Você pode verificar o dataset pelo seu link de origem no 
+[Kaggle](https://www.kaggle.com/datasets/showmik121/smartphones-dataset-2026-1000-devices).\n
+O autor também explica de onde vem sua fonte de dados:
 > The data was collected via web scraping from Smartprix, a leading smartphone comparison platform. Dynamic content was extracted using tools like Selenium and BeautifulSoup to ensure up-to-date and accurate information.
 
 """)
 st.text("")
-st.text("Primeiramente, vamos ter uma prévia de como estão os elementos da tabela.")
+st.text("Feitas as apresentações, vamos primeiramente ter uma prévia de como estão os elementos da tabela.")
 st.dataframe(df.head(10), hide_index=False)
 
 st.text("")
@@ -74,19 +77,27 @@ with st.echo():
 # Primeiros ajustes
 st.divider()
 st.write(f"""### Realizando os primeiros ajustes
+Agora é a hora de começar a tratar os dados, apesar deste dataset num geral aparentar ter os dados bem tratados.\n
 Em primeiro lugar, vamos transformar o preço dos produtos em real, para termos uma dimensão melhor do custo dos produtos.""")
 st.warning('**Atenção!** Tenha em mente que os preços convertidos em real não correspondem aos preços dos produtos vendidos no Brasil!', icon="⚠️")
 with st.echo():
     df["price"] = df["price"] / 18.91
     df
 
+st.space()
+st.text('Ao verificar o dataframe por completo, podemos também perceber um erro: um dos produtos está com a marca "samaung" ao invés de "samsung". Vamos ajustar isso:')
 
+with st.echo():
+    # Não utilizamos a letra S para manter os trechos em que elas são maiúsculas e minúsculas.
+    df['brand_name'] = df['brand_name'].str.replace('amaung', 'amsung', regex=False)
+    df['model'] = df['model'].str.replace('amaung', 'amsung', regex=False)
+    df
 
 
 # Primeiros gráficos
 st.divider()
 st.write(f"""### Elaborando as primeiras informações gerais""")
-st.text("Inserindo o primeiro gráfico:")
+st.text("Vamos começar entendendo um pouco o panorama geral dos dados. Faremos isso analisando primeiro a gama de preços disponíveis por modelos de celulares:")
 
 
 
@@ -106,12 +117,12 @@ with st.echo():
 
 st.info('Mini Análise', icon="ℹ")
 container = st.container(border=True)
-container.write("Podemos perceber que a grande maioria dos produtos está abaixo dos R$2000. Ainda assim, a maior quantidade da faixa desses produtos está acima dos 1000 reais, indicando que podem ser produtos que não são somente os mais baratos (ajustar?) ")
+container.write("Podemos perceber que a grande maioria dos produtos está abaixo dos R$2000. Ainda assim, a maior quantidade da faixa desses produtos está acima dos 1000 reais.")
 st.space(size="medium")
 
 
 # Marcas com maior número de modelos de celulares
-st.write("Utilizando pandasql para filtrar elementos de uma tabela")
+st.write("Agora iremos comparar a quantidade de modelos por marca. Já que entendemos quais são os valores mais predominanetes de smartphones, entender quais são as principais marcas podem fazer com que uma relação entre esses dados possa ser traçada.")
 with st.echo():
     query = """SELECT brand_name, COUNT(brand_name)
     FROM df
@@ -130,7 +141,7 @@ container.write("Algumas marcas dominam a quantidade de produtos do mercado, sen
 st.space(size="medium")
 
 
-st.write("Utilizando pandasql para filtrar elementos de uma tabela")
+st.write("A comparação agora é em relação as categorias de modelos de celulares. Elas vão de budget (a mais simples, barata) até a flagship (a que representa a bandeira da marca, os produtos mais caros).")
 with st.echo():
     query = """SELECT price_category, COUNT(price_category)
     FROM df
@@ -148,7 +159,7 @@ container = st.container(border=True)
 container.write("O maior número de celulares disponível pertence a categoria de preços medianos. Por outro lado, os produtos mais caros (flagship) são os menos presentes dentre as opções de escolha.")
 st.space(size="medium")
 
-st.write("Utilizando pandasql para filtrar elementos de uma tabela")
+st.write("Não só iremos nos atrelar ao preço dos produtos, como também na qualidade de suas especificações. Isso pode nos dar uma noção prévia de coerência entre os preços praticados e performance fornecida ao cliente.")
 with st.echo():
     query = """SELECT vfm_label, COUNT(vfm_label)
     FROM df
@@ -166,9 +177,9 @@ container = st.container(border=True)
 container.write("Os produtos de preços medianos são predominantes entre os disponíveis no mercado. Se destaca o fato, entretanto, de serem raros os produtos com a melhor performance possível, considerando que a proporção de produtos da categoria flaship (conforme visto no gráfico anterior) é muito maior.")
 st.space(size="medium")
 
-# Comparando dados entre dois ou mais fatores
+# Comparando dados entre três fatores
 st.divider()
-st.write(f"""### Comparando dados entre dois ou mais fatores""")
+st.write(f"""### Comparando dados entre três fatores""")
 st.text("Iremos começar tendo uma noção melhor da relação entre os benchmarks, o preço dos produtos e o tipo de categoria deles. \n\nOs preços oferecidos no mercado fazem sentido?")
 
 with st.echo():
@@ -188,7 +199,7 @@ st.space(size="medium")
 
 
 
-st.text("Agora iremos...")
+st.text("Faremos agora este mesmo paralelo com as marcas disponíveis. Alguma delas acaba destoando das demais no preço ou qualidade dos produtos?")
 with st.echo():
     fig = px.scatter(df, x='price', y='spec_score', color='brand_name', hover_data="model",
     labels={"price": "Preço (reais)", "spec_score": "Pontuação de Benchmark", "brand_name": "Nome da Marca"},
@@ -200,11 +211,11 @@ with st.echo():
 
 st.info('Mini Análise', icon="ℹ")
 container = st.container(border=True)
-container.write('Num geral, vemos os preços de produtos e suas especificações bem distribuídas entre as marcas, o que pode indicar que o consumidor está em boas mãos independente do fabricante. Duas marcas específicas porém, acabaram se destacando dentro desse contexto:\n- **Samsung:** se destaca na parte superior do gráfico, indicando que possuem uma maior qualidade de benchmark, porém fazendo com que o preço de seus produtos seja maior;\n- **Apple**: se destaca negativamente: seus produtos são mais caros que os das outras marcas. Juntando isso aos pontos do gráfico anterior, podemos concluir também que esses produtos são mais caros comparados aos produtos de mesma categoria, então não há uma "vantagem" de pagar mais caro por um celular, como ocorre com os produtos da Samsung.')
+container.write('Num geral, vemos os preços de produtos e suas especificações bem distribuídas entre as marcas, o que pode indicar que o consumidor está em boas mãos independente do fabricante. Duas marcas específicas porém, acabaram se destacando dentro desse contexto:\n- **Samsung:** se destaca na parte superior do gráfico, indicando que possuem uma maior qualidade de benchmark, porém fazendo com que o preço de seus produtos seja maior (notavelmente, as linhas Galaxy Z e Galaxy S26);\n- **Apple**: se destaca negativamente: seus produtos são mais caros que os das outras marcas. Juntando isso aos pontos do gráfico anterior, podemos concluir também que esses produtos são mais caros comparados aos produtos de mesma categoria, então não há uma "vantagem" de pagar mais caro por um celular, como ocorre com os produtos da Samsung.')
 st.space(size="medium")
 
 
-st.text("Agora iremos comparar alguns parâmetros por sistema operacional. Isso pode nos indicar alguns parâmetros via linha temporal. Os produtos da Apple estão piorando ou não comparando ao das demais marcas? Essa diferença de preço sempre aconteceu ou alguma versão de sistema operacional foi impactante para tal?")
+st.write('Agora iremos comparar alguns parâmetros por sistema operacional. Como as versões são lançadas sequencialmente, será possível verificar algumas variações ao longo do tempo.\n\nEntre algumas das perguntas que podemos solucionar, estão: "Os produtos da Apple estão piorando ou não comparando ao das demais marcas?" "Essa diferença de preço sempre aconteceu ou alguma versão de sistema operacional foi impactante para tal?"\n\n Começaremos isso com o sistema opearcional Android:')
 with st.echo():
     filtro = df["os"].str.contains("Android")
     fig = px.scatter(df[filtro], y='spec_score', x='price', color='os', hover_data="model",
@@ -220,6 +231,7 @@ container = st.container(border=True)
 container.write("Aqui, três sistemas operacionais Android se destacam:\n- **Android 15**: Se destaca positivamente por possuir uma ótima relação custo-benefício, já que possui diversos produtos que possuem especificações maiores que as demais versões baseados em seu preço. Entretanto, isso não se aplica a todos os modelos de Android 15, porque há também diversos deles com especificações ruins (apesar de não serem caros). A sugestão é de cautela na hora de escolher um produto com esta versão.\n- **Android 16:** possui um perfil parecido com o do Android 15, com a diferença da base de produtos ser um pouco melhor em especificações. Os melhores produtos, porém, possuem especificações relativamente melhores que o Android 15. Mais recomendado que Android 15, porém ainda com cautela referente aos modelos.\n - **Android 17:** possuem um preço geral mais alto que os dois outros sistemas operacionais, porém possui especificações muito mais consistentes quando comparado aos demais. Caso o custo não seja um problema, é o modelo recomendado.")
 st.space(size="medium")
 
+st.write("Por fim, faremos o mesmo procedimento para o sistema operacional iOS.")
 with st.echo():
     filtro = df["os"].str.contains("iOS")
     fig = px.scatter(df[filtro], y='spec_score', x='price', color='os', hover_data="model",
@@ -232,7 +244,7 @@ with st.echo():
 
 st.info('Mini Análise', icon="ℹ")
 container = st.container(border=True)
-container.write("Pode-se perceber que nenhum modelo de iOS possui uma qualidade de especificação maior que 85. Porém, é possível afirmar que o iOS v18 e iOS v26 são os que se destacam, por serem os sistemas operacionais que aparecem com maior qualidade com consistência. O iOS v18 possui uma pontuação quando comparado com o anterior, porém possui uma margem de preços muito mais consistente.")
+container.write("Pode-se perceber que nenhum modelo de iOS possui uma qualidade de especificação maior que 85. Porém, é possível afirmar que o iOS v18 (iPHone 16) e iOS v26 (iPhone 17) são os que se destacam, por serem os sistemas operacionais que aparecem com maior qualidade com consistência. O iOS v18 possui uma pontuação menor quando comparado com o anterior, porém possui uma margem de preços muito mais consistente.")
 st.space(size="medium")
 
 
@@ -249,5 +261,5 @@ st.text("Há muitos pontos importantes a se considerar antes de tomar uma conclu
 st.space(size="medium")
 st.warning('Conclusão Geral', icon="ℹ")
 container = st.container(border=True)
-container.write("Em processo...")
+container.write("Considerando as preferências de marcas e sistemas operacionais que um cliente tem, pode-se afirmar que a distribuição dos produtos no mercado é, de modo geral, saudável: há muitas opções de escolhas com preços regulares e consistentes com suas especificações e qualidades.\nDito isso, há três vertentes principais as quais podemos concluir:\n- Clientes que desejam uma ótima qualidade sem precisar se preocupar com a escolha específica de um modelo de celular tem como recomendação aparelhos com o **Android 17**, sendo os modelos da **Samsung (linhas Galaxy Z e Galaxy S26)** recomendado para os que estão dispostos a pagar mais por seus celulares;\n - É recomendado aos clientes que estão dispostos a analisar com mais cautela a relação custo-benefício de seu smartphone os modelos **Android 15** e **Android 16**;\n - Para os clientes que se preocupam com um ecossistema de fácil acesso e manutenção, é recomendado o sistema operacional iOS. Dentro desse sistema, se destacam o **iOS v18 (iPHone 16)** e **iOS v26 (iPhone 17)**, a depender do quando pretende-se gastar em um celular.")
 st.space(size="medium")
